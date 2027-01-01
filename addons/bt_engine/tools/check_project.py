@@ -10,7 +10,7 @@ DIRS = ["scenes", "scripts", "assets", "animations", "audio", "shaders", "resour
         "localization", "tests", "tools", "documentation", "asset-prompts", ".github/workflows"]
 FILES = ["project.godot", "README.md", "CHANGELOG.md", "LICENSE", "ASSET_LICENSES.md", "IMPLEMENTATION_STATUS.md",
          "configurations/game_info.json", "engine.lock"]
-ALLOWED = {".png", ".webp", ".jpg", ".svg", ".ttf", ".otf", ".wav", ".ogg", ".glb", ".txt", ".json", ".import", ".gitkeep", ".res", ".tres"}
+ALLOWED = {".png", ".webp", ".jpg", ".svg", ".ttf", ".otf", ".wav", ".ogg", ".glb", ".txt", ".json", ".res", ".tres"}
 SECRET = re.compile(r"AKIA[0-9A-Z]{16}|AIza[0-9A-Za-z_\-]{35}|gh[pousr]_[A-Za-z0-9]{36}|-----BEGIN [A-Z ]*PRIVATE KEY-----")
 SECRET_FILES = {".keystore", ".jks", ".p12", ".mobileprovision", ".p8", ".pem"}
 MAX_FILE, MAX_SIDE = 5_000_000, 2048
@@ -61,7 +61,7 @@ def main():
     seen = {}; lic = (root / "ASSET_LICENSES.md").read_text() if (root / "ASSET_LICENSES.md").exists() else ""
     for p in files:
         rel = p.relative_to(root)
-        if rel.parts[0] not in ("assets", "audio", "animations") or p.suffix in (".import", ".gitkeep"): continue
+        if rel.parts[0] not in ("assets", "audio", "animations") or p.suffix == ".import" or p.name == ".gitkeep": continue
         need(p.suffix in ALLOWED, f"{rel}: unsupported format")
         h = hashlib.sha256(p.read_bytes()).hexdigest(); need(h not in seen, f"{rel}: same file as {seen.get(h)}"); seen[h] = rel
         folder = "/".join(rel.parts[:-1]) + "/"
