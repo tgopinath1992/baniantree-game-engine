@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.1.4 - 2027-01-01
+Cloud setup: read export templates with our own small downloader. 0.1.3 did not fix this.
+
 ## 0.1.3 - 2027-01-01
 Cloud setup: fetch export templates in a way GitHub's download server supports.
 
