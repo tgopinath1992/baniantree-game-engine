@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.1.2 - 2027-01-01
+Game CI: import twice, so a clean checkout is not reported as broken.
+
 ## 0.1.1 - 2027-01-01
 Project check: accept `.gitkeep` placeholders in asset folders.
 
