@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.1.3 - 2027-01-01
+Cloud setup: fetch export templates in a way GitHub's download server supports.
+
 ## 0.1.2 - 2027-01-01
 Game CI: import twice, so a clean checkout is not reported as broken.
 
