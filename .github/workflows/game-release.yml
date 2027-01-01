@@ -1,0 +1,62 @@
+name: Game release
+# Builds the Play Store AAB and opens a DRAFT GitHub release. A person publishes it.
+on:
+  workflow_call:
+    inputs:
+      dry_run: {type: boolean, default: false, description: Use a throwaway key and do not create a release}
+    secrets:
+      ANDROID_KEYSTORE_BASE64: {required: false}
+      ANDROID_KEYSTORE_USER: {required: false}
+      ANDROID_KEYSTORE_PASSWORD: {required: false}
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      GAME: ${{ github.event.repository.name }}
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/godot
+            ~/.local/share/godot/export_templates
+          key: godot-4.7.2-templates-1
+      - run: python3 addons/bt_engine/tools/check_project.py
+      - run: addons/bt_engine/tools/setup_godot.sh templates
+      - run: addons/bt_engine/tools/android_settings.sh
+      - run: mkdir -p build && godot --headless --path . --import && godot --headless --path . -s tests/run_tests.gd
+      - name: Signing key
+        env:
+          KEY: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEY_USER: ${{ secrets.ANDROID_KEYSTORE_USER }}
+          KEY_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          DRY: ${{ inputs.dry_run }}
+        run: |
+          if [ "$DRY" = true ]; then
+            cp ~/debug.keystore "$RUNNER_TEMP/release.keystore"; KEY_USER=androiddebugkey; KEY_PASS=android
+          elif [ -z "$KEY" ]; then
+            echo "::error::Add ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_USER and ANDROID_KEYSTORE_PASSWORD in Settings > Secrets before releasing."; exit 1
+          else
+            echo "$KEY" | base64 -d > "$RUNNER_TEMP/release.keystore"; echo "::add-mask::$KEY_PASS"
+          fi
+          { echo "GODOT_ANDROID_KEYSTORE_RELEASE_PATH=$RUNNER_TEMP/release.keystore"
+            echo "GODOT_ANDROID_KEYSTORE_RELEASE_USER=$KEY_USER"
+            echo "GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD=$KEY_PASS"; } >> "$GITHUB_ENV"
+      - name: Release AAB
+        run: |
+          godot --headless --path . --install-android-build-template --export-release "Android AAB" "build/$GAME.aab"
+          test -s "build/$GAME.aab"; jarsigner -verify "build/$GAME.aab" | head -3
+      - name: Release web build
+        run: mkdir -p build/web && godot --headless --path . --export-release Web build/web/index.html && (cd build/web && zip -qr "../$GAME-web.zip" .)
+      - uses: actions/upload-artifact@v4
+        with: {name: "${{ github.event.repository.name }}-release", path: "build/*.*", retention-days: 14, compression-level: 0}
+      - name: Draft release
+        if: ${{ !inputs.dry_run && github.ref_type == 'tag' }}
+        env: {GH_TOKEN: "${{ github.token }}"}
+        run: gh release create "$GITHUB_REF_NAME" build/$GAME.aab build/$GAME-web.zip --draft --generate-notes --title "$GAME $GITHUB_REF_NAME"
+      - if: always()
+        run: rm -f "$RUNNER_TEMP/release.keystore"

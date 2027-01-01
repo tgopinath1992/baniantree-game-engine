@@ -1,0 +1,16 @@
+name: Engine CI
+on:
+  push: {branches: [main, develop]}
+  pull_request:
+permissions: {contents: read}
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with: {path: ~/godot, key: godot-4.7.2}
+      - run: addons/bt_engine/tools/setup_godot.sh
+      - run: godot --headless --path . --import
+      - run: godot --headless --path . -s tests/run_tests.gd

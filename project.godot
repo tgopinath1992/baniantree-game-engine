@@ -1,0 +1,8 @@
+config_version=5
+[application]
+config/name="BanianTree Engine"
+config/features=PackedStringArray("4.7", "GL Compatibility")
+[autoload]
+BT="*res://addons/bt_engine/bt.gd"
+[rendering]
+renderer/rendering_method="gl_compatibility"

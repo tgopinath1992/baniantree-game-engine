@@ -1,0 +1,59 @@
+name: Game CI
+on:
+  workflow_call:
+    inputs:
+      android: {type: boolean, default: false}
+      web: {type: boolean, default: false}
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with: {path: ~/godot, key: godot-4.7.2}
+      - run: python3 addons/bt_engine/tools/check_project.py
+      - run: addons/bt_engine/tools/setup_godot.sh
+      - name: Import and check scripts
+        run: |
+          godot --headless --path . --import 2>&1 | tee import.log
+          ! grep -E 'SCRIPT ERROR|Parse Error|SHADER ERROR|Failed loading' import.log
+      - run: godot --headless --path . -s tests/run_tests.gd 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"; exit ${PIPESTATUS[0]}
+        shell: bash
+      - name: Open the game and use every screen
+        run: |
+          timeout 120 godot --headless --path . res://tests/smoke.tscn 2>&1 | tee smoke.log
+          grep -q 'SMOKE ok' smoke.log && ! grep -E 'SCRIPT ERROR|SHADER ERROR' smoke.log
+  build:
+    if: inputs.android || inputs.web
+    needs: validate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/godot
+            ~/.local/share/godot/export_templates
+          key: godot-4.7.2-templates-1
+      - run: addons/bt_engine/tools/setup_godot.sh templates
+      - run: addons/bt_engine/tools/android_settings.sh
+      - run: mkdir -p build/android build/web && godot --headless --path . --import
+      - name: Debug APK
+        if: inputs.android
+        run: |
+          godot --headless --path . --export-debug Android "build/android/${{ github.event.repository.name }}-debug.apk"
+          test -s build/android/*.apk
+          "$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)/apksigner" verify --print-certs build/android/*.apk
+      - uses: actions/upload-artifact@v4
+        if: inputs.android
+        with: {name: "${{ github.event.repository.name }}-debug-apk", path: build/android/*.apk, retention-days: 30, compression-level: 0}
+      - name: Web build
+        if: inputs.web
+        run: godot --headless --path . --export-release Web build/web/index.html && test -s build/web/index.wasm && du -sh build/web
+      - uses: actions/upload-artifact@v4
+        if: inputs.web
+        with: {name: "${{ github.event.repository.name }}-web", path: build/web, retention-days: 30}
