@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.4.1 - 2027-01-02
+Project check: knows `assets/models.bin` and looks inside it. 0.4.0 refused it.
+
 ## 0.4.0 - 2027-01-02
 - `BTStage3D`: a real 3D scene that the player turns by dragging, with pinch or wheel to come closer. Games fill it every frame like a drawing, and write words over it.
 - Slow devices get fewer points first and then no shadows, so the picture keeps moving.
