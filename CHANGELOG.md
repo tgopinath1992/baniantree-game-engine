@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.0 - 2027-01-02
+- BTShell has no autopilot any more: no button, no `_auto`, `_big` or `auto_buy`, and pop-ups stay open until the player closes them. Games are played by hand. The goals and the speed button stay.
+- The texts `auto.on`, `auto.off` and `auto.label` are not needed any more.
+
 ## 0.4.2 - 2027-01-02
 - `human()` in `tools/models_common.py`: simple people made of few clear shapes, with hair styles, hats, aprons and tools. Game characters are people from now on, not animals.
 
