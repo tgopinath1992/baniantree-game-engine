@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.2.0 - 2027-01-02
+- `BTShell`: the stage, tab sheet, cards, pop-ups, settings and saving that small games share.
+
 ## 0.1.4 - 2027-01-01
 Cloud setup: read export templates with our own small downloader. 0.1.3 did not fix this.
 
