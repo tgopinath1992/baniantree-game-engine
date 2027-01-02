@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.4.2 - 2027-01-02
+- `human()` in `tools/models_common.py`: simple people made of few clear shapes, with hair styles, hats, aprons and tools. Game characters are people from now on, not animals.
+
 ## 0.4.1 - 2027-01-02
 Project check: knows `assets/models.bin` and looks inside it. 0.4.0 refused it.
 
