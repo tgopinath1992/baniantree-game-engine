@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.0 - 2027-01-02
+- `BTStage3D`: a real 3D scene that the player turns by dragging, with pinch or wheel to come closer. Games fill it every frame like a drawing, and write words over it.
+- Slow devices get fewer points first and then no shadows, so the picture keeps moving.
+- `tools/modelkit.py` and `tools/models_common.py`: 3D models made by code in Blender, with soft edges, baked shade and moving parts. No outside models are used.
+- One shader for all models: walking legs, wings, wheels, swaying leaves, and windows that light up at night.
+
 ## 0.3.0 - 2027-01-02
 - BTShell: set `lively` for a strip with endless goals, an autopilot and a speed button, cards that fade in, and a layer of movement over the stage.
 - BTLively: drifting leaves, bubbles, sparks and light, coins that fly to the purse, and a golden surprise to catch.
